@@ -17,7 +17,7 @@ const ENSURE_CROSSORIGIN_ISOLATION_HEADERS = false;
 const CACHED_FILES = ["index.html","index.js","index.offline.html","index.icon.png","index.apple-touch-icon.png","index.audio.worklet.js","index.audio.position.worklet.js"];
 // Files that we might not want the user to preload, and will only be cached on first load.
 /** @type {string[]} */
-const CACHEABLE_FILES = ["index.wasm","game-fd19cb4de281999b.pck"];
+const CACHEABLE_FILES = ["index.wasm","game-4a672e61c9b4f252.pck"];
 const FULL_CACHE = CACHED_FILES.concat(CACHEABLE_FILES);
 
 self.addEventListener('install', (event) => {
@@ -167,5 +167,5 @@ self.addEventListener('message', (event) => {
 
 self.addEventListener('activate', (event) => {
 	event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.keys().then((reqs) => Promise.all(
-		reqs.filter((r) => /game-[0-9a-f]+\.pck$/.test(r.url) && !r.url.endsWith("game-fd19cb4de281999b.pck")).map((r) => cache.delete(r))))));
+		reqs.filter((r) => /game-[0-9a-f]+\.pck$/.test(r.url) && !r.url.endsWith("game-4a672e61c9b4f252.pck")).map((r) => cache.delete(r))))));
 });
