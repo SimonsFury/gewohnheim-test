@@ -9,13 +9,13 @@
 <meta property="og:site_name" content="Small Stone Studio">
 <meta property="og:title" content="Living Water">
 <meta property="og:description" content="Every habit you keep gives a tile, and your valley grows along the river. Free, no ads, no login.">
-<link rel="preload" as="image" href="loader/tall-dry.webp?477cbf7f57" media="(orientation: portrait)" fetchpriority="high">
-<link rel="preload" as="image" href="loader/wide-dry.webp?1db80ee8fb" media="(orientation: landscape)" fetchpriority="high">
-<link rel="preload" as="font" type="font/woff2" href="loader/title.woff2?bdbd77ae2b" crossorigin>
+<link rel="preload" as="image" href="loader/tall-dry.webp?dc5f5e485a" media="(orientation: portrait)" fetchpriority="high">
+<link rel="preload" as="image" href="loader/wide-dry.webp?bf0eda2958" media="(orientation: landscape)" fetchpriority="high">
+<link rel="preload" as="font" type="font/woff2" href="loader/title.woff2?5bfc49dfc0" crossorigin>
 <style>
-@font-face { font-family: 'LW Title'; src: url(loader/title.woff2?bdbd77ae2b) format('woff2'); font-display: block; }
-@font-face { font-family: 'LW Verse'; src: url(loader/verse.woff2?ca79db6f03) format('woff2'); font-display: block; }
-@font-face { font-family: 'LW Bold'; src: url(loader/bold.woff2?21f097243c) format('woff2'); font-display: block; }
+@font-face { font-family: 'LW Title'; src: url(loader/title.woff2?5bfc49dfc0) format('woff2'); font-display: block; }
+@font-face { font-family: 'LW Verse'; src: url(loader/verse.woff2?4207b00dda) format('woff2'); font-display: block; }
+@font-face { font-family: 'LW Bold'; src: url(loader/bold.woff2?eaf9afa97a) format('woff2'); font-display: block; }
 html, body { margin: 0; padding: 0; height: 100%; }
 body { background: #dcd2c1; overflow: hidden; touch-action: none; }
 #canvas { display: block; margin: 0; border: 0; }
@@ -91,10 +91,10 @@ body { background: #dcd2c1; overflow: hidden; touch-action: none; }
 	sub.textContent = T.sub;
 
 	// {tall: {size: [w, h], river: [x0, y0, x1, y1]}, wide: ...}, from make_loader.py
-	const PLACES = {"tall": {"size": [1080, 2400], "river": [384, 1128, 660, 1644]}, "wide": {"size": [2520, 1080], "river": [1620, 468, 1860, 924]}};
+	const PLACES = {"tall": {"size": [1080, 2400], "river": [384, 1128, 660, 1632]}, "wide": {"size": [2520, 1080], "river": [1620, 468, 1860, 924]}};
 	const FILES = {
-		tall: {dry: 'loader/tall-dry.webp?477cbf7f57', river: 'loader/tall-river.webp?501b911ea5', sky: 'loader/tall-sky.webp?6cc2d5bd35'},
-		wide: {dry: 'loader/wide-dry.webp?1db80ee8fb', river: 'loader/wide-river.webp?9f069a0860', sky: 'loader/wide-sky.webp?82300ea5ae'},
+		tall: {dry: 'loader/tall-dry.webp?dc5f5e485a', river: 'loader/tall-river.webp?44e22332e4', sky: 'loader/tall-sky.webp?9b8d5dc290'},
+		wide: {dry: 'loader/wide-dry.webp?bf0eda2958', river: 'loader/wide-river.webp?4b984cf675', sky: 'loader/wide-sky.webp?59ca4edade'},
 	};
 	let kind = '';
 	// the same places and sizes as the title in scripts/ui.gd (show_title) and its camera (_show_main_menu in main.gd)
@@ -255,14 +255,14 @@ window.lwSound = (function () {
 </script>
 <script src="index.js?33c94cb317"></script>
 <script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":42216716,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"serviceWorker":"index.service.worker.js"};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":81569160,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"serviceWorker":"index.service.worker.js"};
 const GODOT_THREADS_ENABLED = false;
 
 // The game's own file comes in two kinds, one with textures for graphics cards of computers (s3tc) and one for phones
 // (etc2), so nobody downloads both. tools/project.py names them here: {s3tc: [name, bytes unpacked], etc2: [...]}.
 // They are gzipped, because most servers don't do that for unknown files, and kept in the browser's own cache with the
 // engine: the next start needs no download, also without a connection (the page itself: service_worker.js).
-const PACKS = {"s3tc": ["game-53d4965762e4d874.pck", 42216716], "etc2": ["game-e489e03b16481ec1.pck", 42216716]};
+const PACKS = {"s3tc": ["game-f2049b97d6aef9b0.pck", 81569160], "etc2": ["game-a3fbee4f0f3f3475.pck", 41331688]};
 const WASM = 'index.wasm?fc74679e3b', KEEP = 'living-water-files';
 const parts = {pack: 0, engine: 0};
 function progress(part, share) {
