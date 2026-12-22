@@ -5,8 +5,8 @@
 // The page always comes from the network when there is one, so a new version shows at once. What it needs carries its
 // own fingerprint in the address (index.js?1a2b3c), so an old page and a new one never mix their files, and what stayed
 // the same is not loaded again.
-const VERSION = '5d36011af5b8';
-const FILES = ["./", "loader/bar-empty.webp?41c98cc014", "loader/bar-full.webp?8833d01414", "loader/bold.woff2?7aeea0fce5", "loader/logo.webp?361a341952", "loader/tall-dry.webp?489010d8e2", "loader/tall-river.webp?4639cc74b5", "loader/tall-sky.webp?788bce210d", "loader/wide-dry.webp?9aae2ea9c5", "loader/wide-river.webp?6d362efd6b", "loader/wide-sky.webp?709a318ccf", "sound/m_fount.mp3?3b74fef3fe", "sound/m_meadow.mp3?9543d6df81", "sound/m_river.mp3?c3ff5c352d", "sound/n_birds.mp3?3e83485222", "sound/n_stream.mp3?8a933e8bef", "sound/n_wind.mp3?53e47882f4", "index.js?33c94cb317", "index.144x144.png", "index.180x180.png", "index.512x512.png", "index.apple-touch-icon.png", "index.audio.position.worklet.js", "index.audio.worklet.js", "index.icon.png", "index.manifest.json"];                         // the page and its small files
+const VERSION = '2fb0104f8e83';
+const FILES = ["./", "loader/bar-empty.webp?41c98cc014", "loader/bar-full.webp?8833d01414", "loader/bold.woff2?7aeea0fce5", "loader/logo.webp?361a341952", "loader/tall-dry.webp?b7138874ef", "loader/tall-river.webp?2df01d6c23", "loader/tall-sky.webp?c29ceca2fb", "loader/wide-dry.webp?6a71e7a869", "loader/wide-river.webp?6fe009dd4a", "loader/wide-sky.webp?c30a45a464", "sound/m_fount.mp3?3b74fef3fe", "sound/m_meadow.mp3?9543d6df81", "sound/m_river.mp3?c3ff5c352d", "sound/n_birds.mp3?3e83485222", "sound/n_stream.mp3?8a933e8bef", "sound/n_wind.mp3?53e47882f4", "index.js?33c94cb317", "index.144x144.png", "index.180x180.png", "index.512x512.png", "index.apple-touch-icon.png", "index.audio.position.worklet.js", "index.audio.worklet.js", "index.icon.png", "index.manifest.json"];                         // the page and its small files
 const PAGE = 'living-water-page-' + VERSION;
 
 self.addEventListener('install', (event) => {
