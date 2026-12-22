@@ -255,14 +255,14 @@ window.lwSound = (function () {
 </script>
 <script src="index.js?33c94cb317"></script>
 <script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":94467656,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"serviceWorker":"index.service.worker.js"};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":94479232,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"serviceWorker":"index.service.worker.js"};
 const GODOT_THREADS_ENABLED = false;
 
 // The game's own file comes in two kinds, one with textures for graphics cards of computers (s3tc) and one for phones
 // (etc2), so nobody downloads both. tools/project.py names them here: {s3tc: [name, bytes unpacked], etc2: [...]}.
 // They are gzipped, because most servers don't do that for unknown files, and kept in the browser's own cache with the
 // engine: the next start needs no download, also without a connection (the page itself: service_worker.js).
-const PACKS = {"s3tc": ["game-ac6a507c3a5beee6.pck", 94467656], "etc2": ["game-a51d2989bca6b608.pck", 49380076]};
+const PACKS = {"s3tc": ["game-15a7f3bb2e445184.pck", 94479232], "etc2": ["game-5f092fc729843d92.pck", 49391652]};
 const WASM = 'index.wasm?fc74679e3b', KEEP = 'living-water-files';
 const parts = {pack: 0, engine: 0};
 function progress(part, share) {
