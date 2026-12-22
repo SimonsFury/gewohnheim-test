@@ -1,171 +1,41 @@
-// This service worker is required to expose an exported Godot project as a
-// Progressive Web App. It provides an offline fallback page telling the user
-// that they need an Internet connection to run the project if desired.
-// Incrementing CACHE_VERSION will kick off the install event and force
-// previously cached resources to be updated from the network.
-/** @type {string} */
-const CACHE_VERSION = 'd85698ef7ee6ee79';
-/** @type {string} */
-const CACHE_PREFIX = 'Living Water-sw-cache-';
-const CACHE_NAME = CACHE_PREFIX + CACHE_VERSION;
-/** @type {string} */
-const OFFLINE_URL = 'index.offline.html';
-/** @type {boolean} */
-const ENSURE_CROSSORIGIN_ISOLATION_HEADERS = false;
-// Files that will be cached on load.
-/** @type {string[]} */
-const CACHED_FILES = ["index.html","index.js","index.offline.html","index.icon.png","index.apple-touch-icon.png","index.audio.worklet.js","index.audio.position.worklet.js"];
-// Files that we might not want the user to preload, and will only be cached on first load.
-/** @type {string[]} */
-const CACHEABLE_FILES = ["index.wasm","game-b14be3b80cf91a76.pck"];
-const FULL_CACHE = CACHED_FILES.concat(CACHEABLE_FILES);
+// Lets the installed game start without a connection. tools/project.py puts this file in the place of the engine's own
+// worker and fills in the two names below. The engine and the game's big file are kept by the page itself, in the cache
+// living-water-files (PACKS in web/shell.html); caches.match looks there too.
+//
+// The page always comes from the network when there is one, so a new version shows at once. What it needs carries its
+// own fingerprint in the address (index.js?1a2b3c), so an old page and a new one never mix their files, and what stayed
+// the same is not loaded again.
+const VERSION = '3073d1115956';
+const FILES = ["./", "loader/bold.woff2?21f097243c", "loader/tall-dry.webp?477cbf7f57", "loader/tall-river.webp?501b911ea5", "loader/tall-sky.webp?6cc2d5bd35", "loader/title.woff2?bdbd77ae2b", "loader/verse.woff2?ca79db6f03", "loader/wide-dry.webp?1db80ee8fb", "loader/wide-river.webp?9f069a0860", "loader/wide-sky.webp?82300ea5ae", "sound/m_fount.mp3?3b74fef3fe", "sound/m_meadow.mp3?9543d6df81", "sound/m_river.mp3?c3ff5c352d", "sound/n_birds.mp3?3e83485222", "sound/n_stream.mp3?8a933e8bef", "sound/n_wind.mp3?53e47882f4", "index.js?33c94cb317", "index.144x144.png", "index.180x180.png", "index.512x512.png", "index.apple-touch-icon.png", "index.audio.position.worklet.js", "index.audio.worklet.js", "index.icon.png", "index.manifest.json"];                         // the page and its small files
+const PAGE = 'living-water-page-' + VERSION;
 
 self.addEventListener('install', (event) => {
-	event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(CACHED_FILES)));
+	event.waitUntil(caches.open(PAGE).then((cache) => cache.addAll(FILES)).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', (event) => {
-	event.waitUntil(caches.keys().then(
-		function (keys) {
-			// Remove old caches.
-			return Promise.all(keys.filter((key) => key.startsWith(CACHE_PREFIX) && key !== CACHE_NAME).map((key) => caches.delete(key)));
-		}
-	).then(function () {
-		// Enable navigation preload if available.
-		return ('navigationPreload' in self.registration) ? self.registration.navigationPreload.enable() : Promise.resolve();
-	}));
+	event.waitUntil(caches.keys()
+		// older versions of this page, and what the engine's own worker kept until version 0.40
+		.then((names) => Promise.all(names.filter((n) => (n.startsWith('living-water-page-') && n !== PAGE) || n.startsWith('Living Water-sw-cache-') || n.startsWith('Gewohnheim-sw-cache-'))
+			.map((n) => caches.delete(n))))
+		.then(() => self.clients.claim()));
 });
 
-/**
- * Ensures that the response has the correct COEP/COOP headers
- * @param {Response} response
- * @returns {Response}
- */
-function ensureCrossOriginIsolationHeaders(response) {
-	if (response.headers.get('Cross-Origin-Embedder-Policy') === 'require-corp'
-		&& response.headers.get('Cross-Origin-Opener-Policy') === 'same-origin') {
-		return response;
+async function page(request) {
+	const kept = async () => (await caches.open(PAGE)).match('./');
+	try {
+		const slow = new Promise((_, fail) => setTimeout(() => fail(new Error('slow network')), 5000));
+		const answer = await Promise.race([fetch(request), slow]);
+		return answer.ok ? answer : (await kept()) || answer;
+	} catch (e) {
+		return (await kept()) || fetch(request);
 	}
-
-	const crossOriginIsolatedHeaders = new Headers(response.headers);
-	crossOriginIsolatedHeaders.set('Cross-Origin-Embedder-Policy', 'require-corp');
-	crossOriginIsolatedHeaders.set('Cross-Origin-Opener-Policy', 'same-origin');
-	const newResponse = new Response(response.body, {
-		status: response.status,
-		statusText: response.statusText,
-		headers: crossOriginIsolatedHeaders,
-	});
-
-	return newResponse;
 }
 
-/**
- * Calls fetch and cache the result if it is cacheable
- * @param {FetchEvent} event
- * @param {Cache} cache
- * @param {boolean} isCacheable
- * @returns {Response}
- */
-async function fetchAndCache(event, cache, isCacheable) {
-	// Use the preloaded response, if it's there
-	/** @type { Response } */
-	let response = await event.preloadResponse;
-	if (response == null) {
-		// Or, go over network.
-		response = await self.fetch(event.request);
-	}
-
-	if (ENSURE_CROSSORIGIN_ISOLATION_HEADERS) {
-		response = ensureCrossOriginIsolationHeaders(response);
-	}
-
-	if (isCacheable) {
-		// And update the cache
-		cache.put(event.request, response.clone());
-	}
-
-	return response;
-}
-
-self.addEventListener(
-	'fetch',
-	/**
-	 * Triggered on fetch
-	 * @param {FetchEvent} event
-	 */
-	(event) => {
-		const isNavigate = event.request.mode === 'navigate';
-		const url = event.request.url || '';
-		const referrer = event.request.referrer || '';
-		const base = referrer.slice(0, referrer.lastIndexOf('/') + 1);
-		const local = url.startsWith(base) ? url.replace(base, '') : '';
-		const isCacheable = FULL_CACHE.some((v) => v === local) || (base === referrer && base.endsWith(CACHED_FILES[0]));
-		if (isNavigate || isCacheable) {
-			event.respondWith((async () => {
-				// Try to use cache first
-				const cache = await caches.open(CACHE_NAME);
-				if (isNavigate) {
-					// Check if we have full cache during HTML page request.
-					/** @type {Response[]} */
-					const fullCache = await Promise.all(FULL_CACHE.map((name) => cache.match(name)));
-					const missing = fullCache.some((v) => v === undefined);
-					if (missing) {
-						try {
-							// Try network if some cached file is missing (so we can display offline page in case).
-							const response = await fetchAndCache(event, cache, isCacheable);
-							return response;
-						} catch (e) {
-							// And return the hopefully always cached offline page in case of network failure.
-							console.error('Network error: ', e); // eslint-disable-line no-console
-							return caches.match(OFFLINE_URL);
-						}
-					}
-				}
-				let cached = await cache.match(event.request);
-				if (cached != null) {
-					if (ENSURE_CROSSORIGIN_ISOLATION_HEADERS) {
-						cached = ensureCrossOriginIsolationHeaders(cached);
-					}
-					return cached;
-				}
-				// Try network if don't have it in cache.
-				const response = await fetchAndCache(event, cache, isCacheable);
-				return response;
-			})());
-		} else if (ENSURE_CROSSORIGIN_ISOLATION_HEADERS) {
-			event.respondWith((async () => {
-				let response = await fetch(event.request);
-				response = ensureCrossOriginIsolationHeaders(response);
-				return response;
-			})());
-		}
-	}
-);
-
-self.addEventListener('message', (event) => {
-	// No cross origin
-	if (event.origin !== self.origin) {
-		return;
-	}
-	const id = event.source.id || '';
-	const msg = event.data || '';
-	// Ensure it's one of our clients.
-	self.clients.get(id).then(function (client) {
-		if (!client) {
-			return; // Not a valid client.
-		}
-		if (msg === 'claim') {
-			self.skipWaiting().then(() => self.clients.claim());
-		} else if (msg === 'clear') {
-			caches.delete(CACHE_NAME);
-		} else if (msg === 'update') {
-			self.skipWaiting().then(() => self.clients.claim()).then(() => self.clients.matchAll()).then((all) => all.forEach((c) => c.navigate(c.url)));
-		}
-	});
-});
-
-
-self.addEventListener('activate', (event) => {
-	event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.keys().then((reqs) => Promise.all(
-		reqs.filter((r) => /game-[0-9a-f]+\.pck$/.test(r.url) && !r.url.endsWith("game-b14be3b80cf91a76.pck")).map((r) => cache.delete(r))))));
+self.addEventListener('fetch', (event) => {
+	const url = new URL(event.request.url);
+	if (event.request.method !== 'GET' || url.origin !== self.location.origin) return;
+	if (event.request.mode === 'navigate') event.respondWith(page(event.request));
+	else if (url.search) event.respondWith(caches.match(event.request).then((known) => known || fetch(event.request)));
+	else if (!/\.pck\.gz$/.test(url.pathname)) event.respondWith(fetch(event.request).catch(async () => (await caches.match(event.request)) || Response.error()));
 });

@@ -1,221 +1,379 @@
 <!DOCTYPE html>
 <html lang="en">
-	<head>
-		<meta charset="utf-8">
-		<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
-		<title>Living Water</title>
-		<style>
-html, body, #canvas {
-	margin: 0;
-	padding: 0;
-	border: 0;
-}
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0, viewport-fit=cover">
+<title>Living Water</title>
+<meta name="description" content="Every habit you keep gives a tile, and your valley grows along the river. Free, no ads, no login.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Small Stone Studio">
+<meta property="og:title" content="Living Water">
+<meta property="og:description" content="Every habit you keep gives a tile, and your valley grows along the river. Free, no ads, no login.">
+<link rel="preload" as="image" href="loader/tall-dry.webp?477cbf7f57" media="(orientation: portrait)" fetchpriority="high">
+<link rel="preload" as="image" href="loader/wide-dry.webp?1db80ee8fb" media="(orientation: landscape)" fetchpriority="high">
+<link rel="preload" as="font" type="font/woff2" href="loader/title.woff2?bdbd77ae2b" crossorigin>
+<style>
+@font-face { font-family: 'LW Title'; src: url(loader/title.woff2?bdbd77ae2b) format('woff2'); font-display: block; }
+@font-face { font-family: 'LW Verse'; src: url(loader/verse.woff2?ca79db6f03) format('woff2'); font-display: block; }
+@font-face { font-family: 'LW Bold'; src: url(loader/bold.woff2?21f097243c) format('woff2'); font-display: block; }
+html, body { margin: 0; padding: 0; height: 100%; }
+body { background: #dcd2c1; overflow: hidden; touch-action: none; }
+#canvas { display: block; margin: 0; border: 0; }
+#canvas:focus { outline: none; }
 
-body {
-	color: white;
-	background-color: black;
-	overflow: hidden;
-	touch-action: none;
-}
-
-#canvas {
-	display: block;
-}
-
-#canvas:focus {
-	outline: none;
-}
-
-#status, #status-splash, #status-progress {
-	position: absolute;
-	left: 0;
-	right: 0;
-}
-
-#status, #status-splash {
-	top: 0;
-	bottom: 0;
-}
-
-#status {
-	background-color: #242424;
-	display: flex;
-	flex-direction: column;
-	justify-content: center;
-	align-items: center;
-	visibility: hidden;
-}
-
-#status-splash {
-	max-height: 100%;
-	max-width: 100%;
-	margin: auto;
-}
-
-#status-splash.show-image--false {
-	display: none;
-}
-
-#status-splash.fullsize--true {
-	height: 100%;
-	width: 100%;
-	object-fit: contain;
-}
-
-#status-splash.use-filter--false {
-	image-rendering: pixelated;
-}
-
-#status-progress, #status-notice {
-	display: none;
-}
-
-#status-progress {
-	bottom: 10%;
-	width: 50%;
-	margin: 0 auto;
-}
-
-#status-notice {
-	background-color: #5b3943;
-	border-radius: 0.5rem;
-	border: 1px solid #9b3943;
-	color: #e0e0e0;
-	font-family: 'Noto Sans', 'Droid Sans', Arial, sans-serif;
-	line-height: 1.3;
-	margin: 0 2rem;
-	overflow: hidden;
-	padding: 1rem;
-	text-align: center;
-	z-index: 1;
-}
-		</style>
-		<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
+/* The loading screen: the first valley, still dry. As the game loads, the water runs from the spring up to the gap,
+   and the title of the game takes over at the same places. Sizes are in the game's units: --u pixels each, as its
+   canvas is scaled (1080 x 1920, "expand"). Pictures: web/loader, made by tools/make_loader.py from the game itself. */
+#lw { position: fixed; inset: 0; z-index: 1; overflow: hidden; background: #dcd2c1; transition: opacity 0.6s ease; }
+#lw.gone { opacity: 0; pointer-events: none; }
+#lw-sky { position: absolute; inset: -5%; background: center / cover no-repeat; filter: blur(14px); }
+#lw-pic { position: absolute; }
+#lw-pic.high { -webkit-mask-image: linear-gradient(transparent, #000 9%, #000 91%, transparent); mask-image: linear-gradient(transparent, #000 9%, #000 91%, transparent); }
+#lw-pic.broad { -webkit-mask-image: linear-gradient(to right, transparent, #000 16%, #000 84%, transparent); mask-image: linear-gradient(to right, transparent, #000 16%, #000 84%, transparent); }
+#lw-pic img { position: absolute; display: block; }
+#lw-dry { left: 0; top: 0; width: 100%; height: 100%; }
+#lw-river { -webkit-mask-image: linear-gradient(to top, #000 calc(var(--y) - 5%), transparent calc(var(--y) + 4%));
+	mask-image: linear-gradient(to top, #000 calc(var(--y) - 5%), transparent calc(var(--y) + 4%)); }
+#lw-shade { position: absolute; inset: 0; background: linear-gradient(rgba(26, 18, 8, 0.42), rgba(26, 18, 8, 0) 42%, rgba(26, 18, 8, 0) 47%, rgba(26, 18, 8, 0.5) 85%); }
+#lw.wide #lw-shade { background: linear-gradient(to right, rgba(26, 18, 8, 0.45) 10%, rgba(26, 18, 8, 0) 62%); }
+#lw-name, #lw-sub { position: absolute; left: 0; right: 0; margin: 0; text-align: center; color: #fffaeb; white-space: nowrap; font-weight: normal; }
+#lw-name { font-family: 'LW Title', Georgia, serif; padding-top: 0.088em; /* the game's line is that much higher */ text-shadow: 0 calc(7 * var(--u)) calc(14 * var(--u)) rgba(61, 43, 26, 0.55); }
+#lw-sub { font-family: 'LW Verse', Georgia, serif; text-shadow: 0 0 calc(8 * var(--u)) rgba(61, 43, 26, 0.9), 0 calc(2 * var(--u)) calc(5 * var(--u)) rgba(61, 43, 26, 0.9); }
+#lw-bar { position: absolute; width: calc(760 * var(--u)); height: calc(172 * var(--u)); border-radius: calc(48 * var(--u));
+	background: rgba(252, 245, 229, 0.94); overflow: hidden; box-shadow: 0 calc(6 * var(--u)) calc(12 * var(--u)) rgba(26, 18, 8, 0.28); }
+#lw-fill { position: absolute; left: 0; top: 0; bottom: 0; width: var(--p); background: #547d36; overflow: hidden; }
+.lw-text { position: absolute; left: 0; top: 0; width: calc(760 * var(--u)); line-height: calc(172 * var(--u)); text-align: center;
+	font: normal calc(50 * var(--u)) / calc(172 * var(--u)) 'LW Bold', 'Segoe UI', Roboto, sans-serif; color: #45301f; font-variant-numeric: tabular-nums; }
+#lw-fill .lw-text { color: #fffaeb; }
+#lw-note { display: none; position: fixed; z-index: 2; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(80vw, 480px); box-sizing: border-box; padding: 24px;
+	border-radius: 18px; background: #fcf5e5; color: #45301f; font: 17px/1.45 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; box-shadow: 0 6px 30px rgba(26, 18, 8, 0.4); user-select: text; }
+#lw-note button { display: block; margin: 16px 0 0; padding: 12px 22px; min-height: 48px; border: 0; border-radius: 14px; background: #547d36; color: #fffaeb; font: 600 17px 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; }
+#lw-note small { display: block; margin-top: 12px; color: #735a40; overflow-wrap: anywhere; }
+</style>
+<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
 <link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
 <link rel="manifest" href="index.manifest.json">
-<meta name="robots" content="noindex, nofollow"><meta name="theme-color" content="#f4ead2">
-	</head>
-	<body>
-		<canvas id="canvas">
-			Your browser does not support the canvas tag.
-		</canvas>
+<meta name="robots" content="noindex, nofollow"><meta name="theme-color" content="#dcd2c1">
+</head>
+<body>
+<canvas id="canvas"></canvas>
+<div id="lw">
+	<div id="lw-sky"></div>
+	<div id="lw-pic"><img id="lw-dry" alt=""><img id="lw-river" alt=""></div>
+	<div id="lw-shade"></div>
+	<h1 id="lw-name">Living Water</h1>
+	<p id="lw-sub"></p>
+	<div id="lw-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100"><div class="lw-text"></div><div id="lw-fill"><div class="lw-text"></div></div></div>
+</div>
+<div id="lw-note" role="alert"></div>
+<noscript>This game needs JavaScript. Das Spiel braucht JavaScript.</noscript>
 
-		<noscript>
-			Your browser does not support JavaScript.
-		</noscript>
+<script>
+// Words and motion of the loading screen. The download fills the first 80 percent, the start of the game the rest; it
+// goes away when the game says that its title is drawn (lwLoader.ready, set by _page_ready in scripts/main.gd).
+(function () {
+	let lang = '';
+	try { lang = localStorage.getItem('lw_lang') || ''; } catch (e) { /* no storage: the browser's language */ }
+	const de = (lang || navigator.language || 'en').toLowerCase().startsWith('de');
+	const T = de ? {
+		sub: 'Bau dein Leben aus kleinen Gewohnheiten', load: 'Wird geladen', again: 'Neu laden',
+		fail: 'Das Spiel konnte nicht starten. Prüfe deine Verbindung und lade die Seite neu.',
+		old: 'Dieser Browser kann das Spiel nicht zeigen. Nimm bitte eine aktuelle Version von Chrome, Edge, Firefox oder Safari.',
+	} : {
+		sub: 'Build your life from small habits', load: 'Loading', again: 'Load again',
+		fail: 'The game could not start. Check your connection and load the page again.',
+		old: 'This browser can\'t show the game. Please use a current version of Chrome, Edge, Firefox or Safari.',
+	};
+	document.documentElement.lang = de ? 'de' : 'en';
+	const $ = (id) => document.getElementById(id);
+	const lw = $('lw'), pic = $('lw-pic'), name = $('lw-name'), sub = $('lw-sub'), bar = $('lw-bar');
+	const texts = document.querySelectorAll('.lw-text');
+	sub.textContent = T.sub;
 
-		<div id="status">
-			<img id="status-splash" class="show-image--true fullsize--true use-filter--true" src="index.png" alt="">
-			<progress id="status-progress"></progress>
-			<div id="status-notice"></div>
-		</div>
+	// {tall: {size: [w, h], river: [x0, y0, x1, y1]}, wide: ...}, from make_loader.py
+	const PLACES = {"tall": {"size": [1080, 2400], "river": [384, 1128, 660, 1644]}, "wide": {"size": [2520, 1080], "river": [1620, 468, 1860, 924]}};
+	const FILES = {
+		tall: {dry: 'loader/tall-dry.webp?477cbf7f57', river: 'loader/tall-river.webp?501b911ea5', sky: 'loader/tall-sky.webp?6cc2d5bd35'},
+		wide: {dry: 'loader/wide-dry.webp?1db80ee8fb', river: 'loader/wide-river.webp?9f069a0860', sky: 'loader/wide-sky.webp?82300ea5ae'},
+	};
+	let kind = '';
+	// the same places and sizes as the title in scripts/ui.gd (show_title) and its camera (_show_main_menu in main.gd)
+	function layout() {
+		const vw = window.innerWidth, vh = window.innerHeight, tall = vw < vh;
+		const u = Math.min(vw / 1080, vh / 1920);
+		const place = PLACES[tall ? 'tall' : 'wide'];
+		if (kind !== (tall ? 'tall' : 'wide')) {
+			kind = tall ? 'tall' : 'wide';
+			lw.classList.toggle('wide', !tall);
+			$('lw-dry').src = FILES[kind].dry;
+			$('lw-river').src = FILES[kind].river;
+			$('lw-sky').style.backgroundImage = `url(${FILES[kind].sky})`;
+		}
+		lw.style.setProperty('--u', u + 'px');
+		// the upright picture is as wide as the game's canvas; the wide one is as high, and the valley lies as far right
+		// of the middle as the words lie left of it
+		const aside = tall ? 0 : Math.min(0.42, 0.235 * vw / vh) * vh;
+		const s = tall ? u : vh / place.size[1], w = place.size[0] * s, h = place.size[1] * s;
+		const [x0, y0, x1, y1] = place.river;
+		Object.assign(pic.style, {width: w + 'px', height: h + 'px', top: (vh - h) / 2 + 'px', left: (vw - w) / 2 + (tall ? 0 : aside - 0.42 * vh) + 'px'});
+		Object.assign($('lw-river').style, {left: x0 * s + 'px', top: y0 * s + 'px', width: (x1 - x0) * s + 'px', height: (y1 - y0) * s + 'px'});
+		pic.className = w < vw - 2 ? 'broad' : (h < vh - 2 ? 'high' : '');
+		const y = vh * (tall ? 0.115 : 0.23);
+		name.style.top = y + 'px';
+		name.style.fontSize = (tall ? 164 : 190) * u + 'px';
+		sub.style.fontSize = 56 * u + 'px';
+		sub.style.top = y + (tall ? 208 : 236) * u + 'px';
+		name.style.transform = sub.style.transform = `translateX(${-aside}px)`;
+		const range = document.createRange();
+		range.selectNodeContents(sub);
+		const room = (Math.min(vw / u, 1300) - 150) * u, broad = range.getBoundingClientRect().width;
+		if (broad > room) sub.style.fontSize = 56 * u * room / broad + 'px';
+		bar.style.left = vw / 2 - aside - 380 * u + 'px';
+		bar.style.top = (tall ? vh * 0.945 - 421 * u : y + 470 * u) + 'px';
+	}
+	layout();
+	window.addEventListener('resize', layout);
 
-		<script src="index.js"></script>
-		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","mainPack":"game-b14be3b80cf91a76.pck","experimentalVK":false,"fileSizes":{"game-b14be3b80cf91a76.pck":76981836,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"serviceWorker":"index.service.worker.js"};
+	const state = {download: 0, started: false, ready: false};
+	window.lwLoader = state;
+	let shown = 0, loadedAt = 0, startedAt = 0;
+	const t0 = performance.now();
+	function frame() {
+		const t = (performance.now() - t0) / 1000;
+		let real = 0.8 * state.download;
+		if (state.download >= 1) {
+			loadedAt = loadedAt || t;
+			real = 0.8 + 0.18 * (1 - Math.exp(-(t - loadedAt) / 4));
+		}
+		if (state.started) startedAt = startedAt || t;
+		const done = state.ready || (state.started && t - startedAt > 20);      // never in the way for good
+		if (done) real = 1;
+		shown = Math.max(shown, Math.min(real, shown + 0.03));      // it runs, it never jumps
+		lw.style.setProperty('--p', (shown * 100).toFixed(2) + '%');
+		lw.style.setProperty('--y', (4 + shown * 100).toFixed(2) + '%');
+		const words = T.load + ' ' + Math.floor(shown * 100) + ' %';
+		texts.forEach((el) => { if (el.textContent !== words) el.textContent = words; });
+		bar.setAttribute('aria-valuenow', Math.floor(shown * 100));
+		if (done && shown >= 1) {
+			lw.classList.add('gone');
+			setTimeout(() => lw.remove(), 700);
+			if (state.after) state.after();
+			window.removeEventListener('resize', layout);
+			return;
+		}
+		requestAnimationFrame(frame);
+	}
+	requestAnimationFrame(frame);
+
+	window.lwFail = function (err, old) {
+		console.error(err);
+		const note = $('lw-note');
+		note.textContent = old ? T.old : T.fail;
+		const more = document.createElement('small');
+		more.textContent = err instanceof Error ? err.message : String(err || '');
+		note.appendChild(more);
+		const go = document.createElement('button');
+		go.textContent = T.again;
+		go.onclick = () => window.location.reload();
+		note.appendChild(go);
+		note.style.display = 'block';
+	};
+}());
+</script>
+<script>
+// The music and the valley's voices. Godot's web version unpacks a whole piece when it is first played and the picture
+// stands still meanwhile (a third of a second on a computer, over a second on a phone); the browser unpacks it beside
+// the game. scripts/sound.gd says what to play, tools/sound/for_web.py makes the files.
+window.lwSound = (function () {
+	const FILES = {"m_fount": "sound/m_fount.mp3?3b74fef3fe", "m_meadow": "sound/m_meadow.mp3?9543d6df81", "m_river": "sound/m_river.mp3?c3ff5c352d", "n_birds": "sound/n_birds.mp3?3e83485222", "n_stream": "sound/n_stream.mp3?8a933e8bef", "n_wind": "sound/n_wind.mp3?53e47882f4"};      // name -> address
+	const EDGE = 0.1;                                // a loop's file begins with its own end and ends with its start, so long
+	const loops = {};
+	let ctx = null, now = null;
+	function context() {
+		if (ctx) return ctx;
+		ctx = new (window.AudioContext || window.webkitAudioContext)({latencyHint: 'playback'});
+		// browsers let a page sound only after the first touch; a tab in the background keeps quiet
+		const wake = () => { if (!document.hidden && ctx.state !== 'running') ctx.resume().catch(() => {}); };
+		['pointerup', 'touchend', 'keydown'].forEach((e) => window.addEventListener(e, wake, true));
+		document.addEventListener('visibilitychange', () => { if (document.hidden) ctx.suspend().catch(() => {}); else wake(); });
+		return ctx;
+	}
+	function volume(level) {
+		const g = context().createGain();
+		g.gain.value = level;
+		g.connect(ctx.destination);
+		return g;
+	}
+	async function load(name) {
+		const answer = await fetch(FILES[name]);
+		if (!answer.ok) throw new Error(name + ': ' + answer.status);
+		const data = await answer.arrayBuffer();
+		return new Promise((done, fail) => context().decodeAudioData(data, done, fail));
+	}
+	return {
+		piece: function (name, level) {
+			const me = now = {out: volume(level), level: level, over: false};
+			load(name).then((sound) => {
+				if (me !== now) return;
+				me.source = ctx.createBufferSource();
+				me.source.buffer = sound;
+				me.source.connect(me.out);
+				me.source.onended = () => { me.over = true; me.out.disconnect(); };
+				me.source.start();
+			}).catch((e) => { console.warn(e); me.over = true; });
+		},
+		over: function () { return !now || now.over; },
+		// off, it stops where it is; on again, it goes on from there
+		music: function (on) {
+			if (!now || now.over) return;
+			const me = now, t = ctx.currentTime;
+			clearTimeout(me.stop);
+			if (on && me.source) me.source.playbackRate.value = 1;
+			me.out.gain.cancelScheduledValues(t);
+			me.out.gain.setTargetAtTime(on ? me.level : 0, t, 0.2);
+			if (!on) me.stop = setTimeout(() => { if (me.source) me.source.playbackRate.value = 0; }, 1000);
+		},
+		loop: function (name, seconds, level) {
+			let l = loops[name];
+			if (!l && !level) return;
+			if (!l) {
+				l = loops[name] = {out: volume(0)};
+				load(name).then((sound) => {
+					const s = ctx.createBufferSource();
+					s.buffer = sound;
+					s.loop = true;
+					s.loopStart = EDGE;
+					s.loopEnd = EDGE + seconds;
+					s.connect(l.out);
+					s.start(0, EDGE + Math.random() * seconds);
+				}).catch((e) => { console.warn(e); delete loops[name]; });
+			}
+			l.out.gain.setTargetAtTime(level, ctx.currentTime, 0.8);
+		},
+	};
+}());
+</script>
+<script src="index.js?33c94cb317"></script>
+<script>
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":42216716,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"serviceWorker":"index.service.worker.js"};
 const GODOT_THREADS_ENABLED = false;
+
+// The game's own file comes in two kinds, one with textures for graphics cards of computers (s3tc) and one for phones
+// (etc2), so nobody downloads both. tools/project.py names them here: {s3tc: [name, bytes unpacked], etc2: [...]}.
+// They are gzipped, because most servers don't do that for unknown files, and kept in the browser's own cache with the
+// engine: the next start needs no download, also without a connection (the page itself: service_worker.js).
+const PACKS = {"s3tc": ["game-53d4965762e4d874.pck", 42216716], "etc2": ["game-e489e03b16481ec1.pck", 42216716]};
+const WASM = 'index.wasm?fc74679e3b', KEEP = 'living-water-files';
+const parts = {pack: 0, engine: 0};
+function progress(part, share) {
+	parts[part] = Math.max(parts[part], Math.min(1, share));
+	window.lwLoader.download = 0.78 * parts.pack + 0.22 * parts.engine;      // as big as they are
+}
+if (PACKS) {
+	const gl = document.createElement('canvas').getContext('webgl2');
+	const pack = PACKS[gl && gl.getExtension('WEBGL_compressed_texture_s3tc') ? 's3tc' : 'etc2'];
+	if (gl && gl.getExtension('WEBGL_lose_context')) gl.getExtension('WEBGL_lose_context').loseContext();
+	GODOT_CONFIG.mainPack = pack[0];
+	GODOT_CONFIG.fileSizes = {'index.wasm': GODOT_CONFIG.fileSizes['index.wasm'], [pack[0]]: pack[1]};
+	const network = window.fetch.bind(window);
+	const zip = pack[0] + '.gz';
+	const kept = () => (window.caches ? caches.open(KEEP) : Promise.reject(new Error('no cache')));
+	async function download() {
+		const answer = await network(zip);
+		if (!answer.ok) throw new Error(zip + ': ' + answer.status);
+		const size = Number(answer.headers.get('Content-Length')) || pack[1] * 0.87, reader = answer.body.getReader(), got = [];
+		for (let loaded = 0;;) {
+			const {done, value} = await reader.read();
+			if (done) break;
+			got.push(value);
+			loaded += value.length;
+			progress('pack', loaded / size);
+		}
+		return new Blob(got);
+	}
+	window.fetch = async function (input, init) {
+		const name = String((input && input.url) || input);
+		if (name.endsWith('index.wasm')) return network(WASM, init);
+		if (!name.endsWith(pack[0])) return network(input, init);
+		const known = await kept().then((c) => c.match(zip)).catch(() => null);
+		const data = known ? await known.blob() : await download();
+		progress('pack', 1);
+		if (!known) kept().then((c) => c.put(zip, new Response(data))).catch((e) => console.warn('Not kept:', e));
+		return new Response(data.stream().pipeThrough(new DecompressionStream('gzip')), {headers: {'Content-Type': 'application/octet-stream'}});
+	};
+	// once the game runs: the engine joins the pack, older versions make room
+	window.lwLoader.after = () => setTimeout(() => kept().then(async (c) => {
+		for (const r of await c.keys()) if (!r.url.endsWith(zip) && !r.url.endsWith(WASM)) await c.delete(r);
+		if (!(await c.match(WASM))) await c.add(WASM);
+	}).catch((e) => console.warn('Not kept:', e)), 4000);
+}
 const engine = new Engine(GODOT_CONFIG);
 
-(function () {
-	const statusOverlay = document.getElementById('status');
-	const statusProgress = document.getElementById('status-progress');
-	const statusNotice = document.getElementById('status-notice');
-
-	let initializing = true;
-	let statusMode = '';
-
-	function setStatusMode(mode) {
-		if (statusMode === mode || !initializing) {
-			return;
-		}
-		if (mode === 'hidden') {
-			statusOverlay.remove();
-			initializing = false;
-			return;
-		}
-		statusOverlay.style.visibility = 'visible';
-		statusProgress.style.display = mode === 'progress' ? 'block' : 'none';
-		statusNotice.style.display = mode === 'notice' ? 'block' : 'none';
-		statusMode = mode;
-	}
-
-	function setStatusNotice(text) {
-		while (statusNotice.lastChild) {
-			statusNotice.removeChild(statusNotice.lastChild);
-		}
-		const lines = text.split('\n');
-		lines.forEach((line) => {
-			statusNotice.appendChild(document.createTextNode(line));
-			statusNotice.appendChild(document.createElement('br'));
-		});
-	}
-
-	function displayFailureNotice(err) {
-		console.error(err);
-		if (err instanceof Error) {
-			setStatusNotice(err.message);
-		} else if (typeof err === 'string') {
-			setStatusNotice(err);
-		} else {
-			setStatusNotice('An unknown error occurred.');
-		}
-		setStatusMode('notice');
-		initializing = false;
-	}
-
-	const missing = Engine.getMissingFeatures({
-		threads: GODOT_THREADS_ENABLED,
+// The game's own storage. Every Godot game on one web address keeps its files in one browser database, "/userfs", and
+// each save writes back everything the game read when it started: with two games open in two tabs, one rolls back the
+// other's saves (found by the Five Loaves thread; tests/web_storage.cjs shows it). So this page gives the game a
+// database of its own and, the first time, copies its files over. If that fails, the shared one stays in use.
+function ownStorage() {
+	const SHARED = '/userfs', OWN = '/userfs Living Water', FILES = 'FILE_DATA', VERSION = 21;   // the engine's own names (IDBFS)
+	const HOME = '/userfs/Godot/app_userdata/Gewohnheim';         // where the game keeps its files (project.godot, custom_user_dir_name)
+	const OLDER = '/userfs/godot/app_userdata/Gewohnheim';        // where it kept them until version 0.34
+	if (!window.indexedDB) return Promise.resolve();
+	const original = IDBFactory.prototype.open;
+	const open = (name, make) => new Promise((done, fail) => {
+		const r = make ? original.call(indexedDB, name, VERSION) : original.call(indexedDB, name);
+		r.onupgradeneeded = () => {
+			if (make) r.result.createObjectStore(FILES).createIndex('timestamp', 'timestamp', {unique: false});
+			else r.transaction.abort();      // there is no shared one, and none shall be made
+		};
+		r.onsuccess = () => done(r.result);
+		r.onerror = (e) => { e.preventDefault(); if (make) fail(r.error); else done(null); };
+		r.onblocked = () => fail(new Error('storage blocked'));
 	});
-
-	if (missing.length !== 0) {
-		if (GODOT_CONFIG['serviceWorker'] && GODOT_CONFIG['ensureCrossOriginIsolationHeaders'] && 'serviceWorker' in navigator) {
-			let serviceWorkerRegistrationPromise;
-			try {
-				serviceWorkerRegistrationPromise = navigator.serviceWorker.getRegistration();
-			} catch (err) {
-				serviceWorkerRegistrationPromise = Promise.reject(new Error('Service worker registration failed.'));
+	const ask = (request) => new Promise((done, fail) => {
+		request.onsuccess = () => done(request.result);
+		request.onerror = () => fail(request.error);
+	});
+	const bringOver = async (own) => {
+		if (await ask(own.transaction(FILES).objectStore(FILES).count()) > 0) return;
+		const shared = await open(SHARED, false);
+		if (!shared) return;
+		if (shared.objectStoreNames.contains(FILES)) {
+			const from = shared.transaction(FILES).objectStore(FILES);
+			const [keys, values] = await Promise.all([ask(from.getAllKeys()), ask(from.getAll())]);
+			const all = keys.map((k, i) => [String(k), values[i]]).filter(([k]) => !k.includes('/shader_cache'));
+			const under = (home) => all.filter(([k]) => home.startsWith(k + '/') || k === home || k.startsWith(home + '/'));
+			let mine = under(HOME);
+			if (!mine.some(([k]) => k.startsWith(HOME + '/'))) {      // nothing there: the files of the older place move in
+				mine = under(OLDER).map(([k, v]) => [k.replace('/userfs/godot', '/userfs/Godot'), v]);
 			}
-			// There's a chance that installing the service worker would fix the issue
-			Promise.race([
-				serviceWorkerRegistrationPromise.then((registration) => {
-					if (registration != null) {
-						return Promise.reject(new Error('Service worker already exists.'));
-					}
-					return registration;
-				}).then(() => engine.installServiceWorker()),
-				// For some reason, `getRegistration()` can stall
-				new Promise((resolve) => {
-					setTimeout(() => resolve(), 2000);
-				}),
-			]).then(() => {
-				// Reload if there was no error.
-				window.location.reload();
-			}).catch((err) => {
-				console.error('Error while registering service worker:', err);
-			});
-		} else {
-			// Display the message as usual
-			const missingMsg = 'Error\nThe following features required to run Godot projects on the Web are missing:\n';
-			displayFailureNotice(missingMsg + missing.join('\n'));
+			if (mine.some(([k]) => k.startsWith(HOME + '/'))) {
+				const t = own.transaction(FILES, 'readwrite');
+				mine.forEach(([k, v]) => t.objectStore(FILES).put(v, k));
+				await new Promise((done, fail) => { t.oncomplete = done; t.onerror = t.onabort = () => fail(t.error); });
+			}
 		}
-	} else {
-		setStatusMode('progress');
-		engine.startGame({
-			'onProgress': function (current, total) {
-				if (current > 0 && total > 0) {
-					statusProgress.value = current;
-					statusProgress.max = total;
-				} else {
-					statusProgress.removeAttribute('value');
-					statusProgress.removeAttribute('max');
-				}
-			},
-		}).then(() => {
-			setStatusMode('hidden');
-		}, displayFailureNotice);
+		shared.close();
+	};
+	return open(OWN, true).then((own) => bringOver(own).finally(() => own.close())).then(() => {
+		IDBFactory.prototype.open = function (name, ...rest) { return original.call(this, name === SHARED ? OWN : name, ...rest); };
+	}).catch((err) => console.warn('Shared storage stays in use:', err));
+}
+
+(function () {
+	const loader = window.lwLoader;
+	const missing = Engine.getMissingFeatures({threads: GODOT_THREADS_ENABLED});
+	if (!window.DecompressionStream) missing.push('DecompressionStream');
+	if (missing.length !== 0) {
+		window.lwFail(missing.join(', '), true);
+		return;
 	}
+	// ask the browser to keep the saves even when the device runs low on space
+	if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+	ownStorage().then(() => engine.startGame({
+		onProgress: (current) => progress('engine', current / GODOT_CONFIG.fileSizes['index.wasm']),
+	})).then(() => { loader.download = 1; loader.started = true; }, (err) => window.lwFail(err, false));
 }());
-		</script>
-	</body>
+</script>
+</body>
 </html>
 
