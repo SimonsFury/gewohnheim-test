@@ -9,22 +9,22 @@
 <meta property="og:site_name" content="Small Stone Studio">
 <meta property="og:title" content="Living Water">
 <meta property="og:description" content="Every habit you keep gives a tile, and your valley grows along the river. Free, no ads, no login.">
-<link rel="preload" as="image" href="loader/tall-dry.webp?dc5f5e485a" media="(orientation: portrait)" fetchpriority="high">
-<link rel="preload" as="image" href="loader/wide-dry.webp?bf0eda2958" media="(orientation: landscape)" fetchpriority="high">
-<link rel="preload" as="font" type="font/woff2" href="loader/title.woff2?5bfc49dfc0" crossorigin>
+<link rel="preload" as="image" href="loader/tall-dry.webp?626e0309aa" media="(orientation: portrait)" fetchpriority="high">
+<link rel="preload" as="image" href="loader/wide-dry.webp?25b81cda72" media="(orientation: landscape)" fetchpriority="high">
+<link rel="preload" as="font" type="font/woff2" href="loader/title.woff2?631bfca834" crossorigin>
 <style>
-@font-face { font-family: 'LW Title'; src: url(loader/title.woff2?5bfc49dfc0) format('woff2'); font-display: block; }
-@font-face { font-family: 'LW Verse'; src: url(loader/verse.woff2?4207b00dda) format('woff2'); font-display: block; }
-@font-face { font-family: 'LW Bold'; src: url(loader/bold.woff2?eaf9afa97a) format('woff2'); font-display: block; }
+@font-face { font-family: 'LW Title'; src: url(loader/title.woff2?631bfca834) format('woff2'); font-display: block; }
+@font-face { font-family: 'LW Verse'; src: url(loader/verse.woff2?3376041bf1) format('woff2'); font-display: block; }
+@font-face { font-family: 'LW Bold'; src: url(loader/bold.woff2?e4cd2c756c) format('woff2'); font-display: block; }
 html, body { margin: 0; padding: 0; height: 100%; }
-body { background: #dcd2c1; overflow: hidden; touch-action: none; }
+body { background: #cfdfee; overflow: hidden; touch-action: none; }
 #canvas { display: block; margin: 0; border: 0; }
 #canvas:focus { outline: none; }
 
 /* The loading screen: the first valley, still dry. As the game loads, the water runs from the spring up to the gap,
    and the title of the game takes over at the same places. Sizes are in the game's units: --u pixels each, as its
    canvas is scaled (1080 x 1920, "expand"). Pictures: web/loader, made by tools/make_loader.py from the game itself. */
-#lw { position: fixed; inset: 0; z-index: 1; overflow: hidden; background: #dcd2c1; transition: opacity 0.6s ease; }
+#lw { position: fixed; inset: 0; z-index: 1; overflow: hidden; background: #cfdfee; transition: opacity 0.6s ease; }
 #lw.gone { opacity: 0; pointer-events: none; }
 #lw-sky { position: absolute; inset: -5%; background: center / cover no-repeat; filter: blur(14px); }
 #lw-pic { position: absolute; }
@@ -34,8 +34,8 @@ body { background: #dcd2c1; overflow: hidden; touch-action: none; }
 #lw-dry { left: 0; top: 0; width: 100%; height: 100%; }
 #lw-river { -webkit-mask-image: linear-gradient(to top, #000 calc(var(--y) - 5%), transparent calc(var(--y) + 4%));
 	mask-image: linear-gradient(to top, #000 calc(var(--y) - 5%), transparent calc(var(--y) + 4%)); }
-#lw-shade { position: absolute; inset: 0; background: linear-gradient(rgba(26, 18, 8, 0.42), rgba(26, 18, 8, 0) 42%, rgba(26, 18, 8, 0) 47%, rgba(26, 18, 8, 0.5) 85%); }
-#lw.wide #lw-shade { background: linear-gradient(to right, rgba(26, 18, 8, 0.45) 10%, rgba(26, 18, 8, 0) 62%); }
+#lw-shade { position: absolute; inset: 0; background: linear-gradient(rgba(10, 31, 61, 0.42), rgba(10, 31, 61, 0) 42%, rgba(10, 31, 61, 0) 47%, rgba(10, 31, 61, 0.5) 85%); }
+#lw.wide #lw-shade { background: linear-gradient(to right, rgba(10, 31, 61, 0.45) 10%, rgba(10, 31, 61, 0) 62%); }
 #lw-name, #lw-sub { position: absolute; left: 0; right: 0; margin: 0; text-align: center; color: #fffaeb; white-space: nowrap; font-weight: normal; }
 #lw-name { font-family: 'LW Title', Georgia, serif; padding-top: 0.088em; /* the game's line is that much higher */ text-shadow: 0 calc(7 * var(--u)) calc(14 * var(--u)) rgba(61, 43, 26, 0.55); }
 #lw-sub { font-family: 'LW Verse', Georgia, serif; text-shadow: 0 0 calc(8 * var(--u)) rgba(61, 43, 26, 0.9), 0 calc(2 * var(--u)) calc(5 * var(--u)) rgba(61, 43, 26, 0.9); }
@@ -53,7 +53,7 @@ body { background: #dcd2c1; overflow: hidden; touch-action: none; }
 <link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
 <link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
 <link rel="manifest" href="index.manifest.json">
-<meta name="robots" content="noindex, nofollow"><meta name="theme-color" content="#dcd2c1">
+<meta name="robots" content="noindex, nofollow"><meta name="theme-color" content="#cfdfee">
 </head>
 <body>
 <canvas id="canvas"></canvas>
@@ -91,10 +91,10 @@ body { background: #dcd2c1; overflow: hidden; touch-action: none; }
 	sub.textContent = T.sub;
 
 	// {tall: {size: [w, h], river: [x0, y0, x1, y1]}, wide: ...}, from make_loader.py
-	const PLACES = {"tall": {"size": [1080, 2400], "river": [384, 1128, 660, 1632]}, "wide": {"size": [2520, 1080], "river": [1620, 468, 1860, 924]}};
+	const PLACES = {"tall": {"size": [1080, 2400], "river": [360, 1116, 624, 1620]}, "wide": {"size": [2520, 1080], "river": [1560, 480, 1848, 996]}};
 	const FILES = {
-		tall: {dry: 'loader/tall-dry.webp?dc5f5e485a', river: 'loader/tall-river.webp?44e22332e4', sky: 'loader/tall-sky.webp?9b8d5dc290'},
-		wide: {dry: 'loader/wide-dry.webp?bf0eda2958', river: 'loader/wide-river.webp?4b984cf675', sky: 'loader/wide-sky.webp?59ca4edade'},
+		tall: {dry: 'loader/tall-dry.webp?626e0309aa', river: 'loader/tall-river.webp?327e87a625', sky: 'loader/tall-sky.webp?90faea6243'},
+		wide: {dry: 'loader/wide-dry.webp?25b81cda72', river: 'loader/wide-river.webp?62f8c707c4', sky: 'loader/wide-sky.webp?ce724209a8'},
 	};
 	let kind = '';
 	// the same places and sizes as the title in scripts/ui.gd (show_title) and its camera (_show_main_menu in main.gd)
@@ -255,14 +255,14 @@ window.lwSound = (function () {
 </script>
 <script src="index.js?33c94cb317"></script>
 <script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":81543784,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"serviceWorker":"index.service.worker.js"};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":94467656,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"serviceWorker":"index.service.worker.js"};
 const GODOT_THREADS_ENABLED = false;
 
 // The game's own file comes in two kinds, one with textures for graphics cards of computers (s3tc) and one for phones
 // (etc2), so nobody downloads both. tools/project.py names them here: {s3tc: [name, bytes unpacked], etc2: [...]}.
 // They are gzipped, because most servers don't do that for unknown files, and kept in the browser's own cache with the
 // engine: the next start needs no download, also without a connection (the page itself: service_worker.js).
-const PACKS = {"s3tc": ["game-168eae94dec1bf11.pck", 81543784], "etc2": ["game-c19213fb5d54e606.pck", 41327016]};
+const PACKS = {"s3tc": ["game-ac6a507c3a5beee6.pck", 94467656], "etc2": ["game-a51d2989bca6b608.pck", 49380076]};
 const WASM = 'index.wasm?fc74679e3b', KEEP = 'living-water-files';
 const parts = {pack: 0, engine: 0};
 function progress(part, share) {
