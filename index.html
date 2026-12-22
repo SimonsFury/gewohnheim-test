@@ -9,8 +9,8 @@
 <meta property="og:site_name" content="Small Stone Studio">
 <meta property="og:title" content="Living Water">
 <meta property="og:description" content="Every habit you keep gives a tile, and your valley grows along the river. Free, no ads, no login.">
-<link rel="preload" as="image" href="loader/tall-dry.webp?b7138874ef" media="(orientation: portrait)" fetchpriority="high">
-<link rel="preload" as="image" href="loader/wide-dry.webp?6a71e7a869" media="(orientation: landscape)" fetchpriority="high">
+<link rel="preload" as="image" href="loader/tall-dry.webp?f14e1a1527" media="(orientation: portrait)" fetchpriority="high">
+<link rel="preload" as="image" href="loader/wide-dry.webp?cead5370e4" media="(orientation: landscape)" fetchpriority="high">
 <link rel="preload" as="image" href="loader/logo.webp?361a341952" fetchpriority="high">
 <style>
 @font-face { font-family: 'LW Bold'; src: url(loader/bold.woff2?7aeea0fce5) format('woff2'); font-display: block; }
@@ -87,8 +87,8 @@ body > input, body > textarea { top: 0 !important; height: 40px !important; font
 	// {tall: {size: [w, h], river: [x0, y0, x1, y1], spring: [x, y]}, wide: ...}, from make_loader.py
 	const PLACES = {"tall": {"size": [1080, 2400], "river": [60, 1044, 984, 1704], "spring": [902, 1519]}, "wide": {"size": [2520, 1080], "river": [1248, 144, 2148, 996], "spring": [1696, 900]}};
 	const FILES = {
-		tall: {dry: 'loader/tall-dry.webp?b7138874ef', river: 'loader/tall-river.webp?2df01d6c23', sky: 'loader/tall-sky.webp?c29ceca2fb'},
-		wide: {dry: 'loader/wide-dry.webp?6a71e7a869', river: 'loader/wide-river.webp?6fe009dd4a', sky: 'loader/wide-sky.webp?c30a45a464'},
+		tall: {dry: 'loader/tall-dry.webp?f14e1a1527', river: 'loader/tall-river.webp?895b86c323', sky: 'loader/tall-sky.webp?ecb252ba41'},
+		wide: {dry: 'loader/wide-dry.webp?cead5370e4', river: 'loader/wide-river.webp?bb18869778', sky: 'loader/wide-sky.webp?841de4922b'},
 	};
 	let kind = '';
 	// the same places and sizes as the title in scripts/ui.gd (show_title) and its camera (_show_main_menu in main.gd)
@@ -254,14 +254,14 @@ window.lwSound = (function () {
 </script>
 <script src="index.js?33c94cb317"></script>
 <script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":true,"fileSizes":{"index.pck":110272424,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"serviceWorker":"index.service.worker.js"};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":true,"fileSizes":{"index.pck":110515840,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"serviceWorker":"index.service.worker.js"};
 const GODOT_THREADS_ENABLED = false;
 
 // The game's own file comes in two kinds, one with textures for graphics cards of computers (s3tc) and one for phones
 // (etc2), so nobody downloads both. tools/project.py names them here: {s3tc: [name, bytes unpacked], etc2: [...]}.
 // They are gzipped, because most servers don't do that for unknown files, and kept in the browser's own cache with the
 // engine: the next start needs no download, also without a connection (the page itself: service_worker.js).
-const PACKS = {"s3tc": ["game-eb7ebe4177f37da6.pck", 110272424], "etc2": ["game-f7387a15afd7039d.pck", 87830512]};
+const PACKS = {"s3tc": ["game-2fea84f7d81ef047.pck", 110515840], "etc2": ["game-2cb5b330c3085684.pck", 87895044]};
 const WASM = 'index.wasm?fc74679e3b', KEEP = 'living-water-files';
 const parts = {pack: 0, engine: 0};
 function progress(part, share) {
