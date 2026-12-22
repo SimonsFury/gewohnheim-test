@@ -5,8 +5,8 @@
 // The page always comes from the network when there is one, so a new version shows at once. What it needs carries its
 // own fingerprint in the address (index.js?1a2b3c), so an old page and a new one never mix their files, and what stayed
 // the same is not loaded again.
-const VERSION = 'fa16b7fa474d';
-const FILES = ["./", "loader/bold.woff2?e4cd2c756c", "loader/tall-dry.webp?626e0309aa", "loader/tall-river.webp?327e87a625", "loader/tall-sky.webp?90faea6243", "loader/title.woff2?631bfca834", "loader/verse.woff2?3376041bf1", "loader/wide-dry.webp?25b81cda72", "loader/wide-river.webp?62f8c707c4", "loader/wide-sky.webp?ce724209a8", "sound/m_fount.mp3?3b74fef3fe", "sound/m_meadow.mp3?9543d6df81", "sound/m_river.mp3?c3ff5c352d", "sound/n_birds.mp3?3e83485222", "sound/n_stream.mp3?8a933e8bef", "sound/n_wind.mp3?53e47882f4", "index.js?33c94cb317", "index.144x144.png", "index.180x180.png", "index.512x512.png", "index.apple-touch-icon.png", "index.audio.position.worklet.js", "index.audio.worklet.js", "index.icon.png", "index.manifest.json"];                         // the page and its small files
+const VERSION = '7c0f86420445';
+const FILES = ["./", "loader/bar-empty.webp?41c98cc014", "loader/bar-full.webp?8833d01414", "loader/bold.woff2?0c4636159a", "loader/logo.webp?361a341952", "loader/tall-dry.webp?c121d692cb", "loader/tall-river.webp?2c7ab93a36", "loader/tall-sky.webp?bb6ff214a5", "loader/wide-dry.webp?178a3686aa", "loader/wide-river.webp?5ad3350779", "loader/wide-sky.webp?da8ee302e4", "sound/m_fount.mp3?3b74fef3fe", "sound/m_meadow.mp3?9543d6df81", "sound/m_river.mp3?c3ff5c352d", "sound/n_birds.mp3?3e83485222", "sound/n_stream.mp3?8a933e8bef", "sound/n_wind.mp3?53e47882f4", "index.js?33c94cb317", "index.144x144.png", "index.180x180.png", "index.512x512.png", "index.apple-touch-icon.png", "index.audio.position.worklet.js", "index.audio.worklet.js", "index.icon.png", "index.manifest.json"];                         // the page and its small files
 const PAGE = 'living-water-page-' + VERSION;
 
 self.addEventListener('install', (event) => {
