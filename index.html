@@ -37,6 +37,8 @@ body > input, body > textarea { top: 0 !important; height: 40px !important; font
 	mask-image: radial-gradient(circle farthest-corner at var(--x) var(--y), #000 calc(var(--r) - 9%), transparent calc(var(--r) + 5%)); }
 #lw-name { position: absolute; margin: 0; }
 #lw-name img { display: block; width: 100%; height: 100%; }
+#lw-dark { display: none; position: absolute; inset: 0; background: #4c6494; mix-blend-mode: multiply; }
+#lw.night #lw-dark { display: block; }
 #lw-bar { position: absolute; width: calc(800 * var(--u)); height: calc(220 * var(--u)); background: url(loader/bar-empty.webp?41c98cc014) center / 100% 100% no-repeat; }
 #lw-fill { position: absolute; inset: 0; background: url(loader/bar-full.webp?8833d01414) center / 100% 100% no-repeat;
 	-webkit-mask-image: linear-gradient(to right, #000 calc(var(--p) - 1.2%), transparent var(--p)); mask-image: linear-gradient(to right, #000 calc(var(--p) - 1.2%), transparent var(--p)); }
@@ -58,6 +60,7 @@ body > input, body > textarea { top: 0 !important; height: 40px !important; font
 <div id="lw">
 	<div id="lw-sky"></div>
 	<div id="lw-pic"><img id="lw-dry" alt=""><img id="lw-river" alt=""></div>
+	<div id="lw-dark"></div>
 	<h1 id="lw-name"><img src="loader/logo.webp?361a341952" alt="Living Water"></h1>
 	<div id="lw-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100"><div id="lw-fill"></div><div class="lw-text"></div></div>
 </div>
@@ -70,6 +73,11 @@ body > input, body > textarea { top: 0 !important; height: 40px !important; font
 (function () {
 	let lang = '';
 	try { lang = localStorage.getItem('lw_lang') || ''; } catch (e) { /* no storage: the browser's language */ }
+	// at night the title lies in the dark (World.light_at): its picture here does too, so nothing flashes
+	const hour = new Date().getHours();
+	let always_day = false;
+	try { always_day = localStorage.getItem('lw_day') === '1'; } catch (e) { /* no storage: by the clock */ }
+	if ((hour >= 21 || hour < 6) && !always_day) document.getElementById('lw').classList.add('night');
 	const de = (lang || navigator.language || 'en').toLowerCase().startsWith('de');
 	const T = de ? {
 		load: 'Wird geladen', again: 'Neu laden',
@@ -255,14 +263,14 @@ window.lwSound = (function () {
 </script>
 <script src="index.js?33c94cb317"></script>
 <script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":true,"fileSizes":{"index.pck":110564880,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"serviceWorker":"index.service.worker.js"};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":true,"fileSizes":{"index.pck":110580676,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"serviceWorker":"index.service.worker.js"};
 const GODOT_THREADS_ENABLED = false;
 
 // The game's own file comes in two kinds, one with textures for graphics cards of computers (s3tc) and one for phones
 // (etc2), so nobody downloads both. tools/project.py names them here: {s3tc: [name, bytes unpacked], etc2: [...]}.
 // They are gzipped, because most servers don't do that for unknown files, and kept in the browser's own cache with the
 // engine: the next start needs no download, also without a connection (the page itself: service_worker.js).
-const PACKS = {"s3tc": ["game-41b592a2698d97bf.pck", 110564880], "etc2": ["game-8c6bd6454542ae72.pck", 87944084]};
+const PACKS = {"s3tc": ["game-c334d959fb776a4e.pck", 110580676], "etc2": ["game-f890b3352017f013.pck", 87959880]};
 const WASM = 'index.wasm?fc74679e3b', KEEP = 'living-water-files';
 const parts = {pack: 0, engine: 0};
 function progress(part, share) {
