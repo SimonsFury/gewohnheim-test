@@ -5,7 +5,7 @@
 // The page always comes from the network when there is one, so a new version shows at once. What it needs carries its
 // own fingerprint in the address (index.js?1a2b3c), so an old page and a new one never mix their files, and what stayed
 // the same is not loaded again.
-const VERSION = '0512ae140cad';
+const VERSION = '9b586b0997eb';
 const FILES = ["./", "loader/bar-empty.webp?41c98cc014", "loader/bar-full.webp?8833d01414", "loader/bold.woff2?7aeea0fce5", "loader/logo.webp?361a341952", "loader/tall-dry.webp?492730e265", "loader/tall-river.webp?5d11e77d71", "loader/tall-sky.webp?5c57c2cb20", "loader/wide-dry.webp?7d818bce58", "loader/wide-river.webp?8228e58c91", "loader/wide-sky.webp?4420fa1fe6", "sound/m_fount.mp3?3b74fef3fe", "sound/m_meadow.mp3?9543d6df81", "sound/m_river.mp3?c3ff5c352d", "sound/n_birds.mp3?3e83485222", "sound/n_stream.mp3?8a933e8bef", "sound/n_wind.mp3?53e47882f4", "index.js?33c94cb317", "index.144x144.png", "index.180x180.png", "index.512x512.png", "index.apple-touch-icon.png", "index.audio.position.worklet.js", "index.audio.worklet.js", "index.icon.png", "index.manifest.json"];                         // the page and its small files
 const PAGE = 'living-water-page-' + VERSION;
 
